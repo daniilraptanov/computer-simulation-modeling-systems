@@ -1,8 +1,9 @@
 breed [ muscle-fibers muscle-fiber ]
 
 muscle-fibers-own [
-  fiber-size   ;; розмір м'язового волокна
-  max-size     ;; максимальний генетичний розмір волокна
+  fiber-size    ;; розмір м'язового волокна
+  max-size      ;; максимальний генетичний розмір волокна
+  fatigued-days ;; залишок днів відновлення після перетренованості (мікротравм)
 ]
 
 patches-own [
@@ -18,6 +19,11 @@ globals [
   catabolic-hormone-max
   catabolic-hormone-min
   hormone-diffuse-rate
+  ;; параметри механізму перетренованості (overtraining-risk?)
+  catabolic-overload-threshold
+  fatigue-duration
+  fatigue-catabolic-penalty
+  overtraining-events
   ;; поточні ефективні параметри з урахуванням тимчасових відхилень
   eff-intensity
   eff-sleep
@@ -27,6 +33,7 @@ globals [
 to setup
   clear-all
   set-default-shape muscle-fibers "circle"
+  set overtraining-events 0
   initialize-hormones
   new-muscle-fibers
   set muscle-mass sum [fiber-size] of muscle-fibers
@@ -39,6 +46,9 @@ end
 
 to initialize-hormones
   set hormone-diffuse-rate 0.75
+  set catabolic-overload-threshold 185
+  set fatigue-duration 4
+  set fatigue-catabolic-penalty 0.08
   ask patches [
     set anabolic-hormone-max 200
     set catabolic-hormone-max 250
@@ -60,6 +70,7 @@ to new-muscle-fibers
         ]
       ]
       set fiber-size (0.2 + random-float 0.4) * max-size
+      set fatigued-days 0
       regulate-muscle-fibers
     ]
   ]
@@ -102,8 +113,13 @@ end
 to lift-weights
   ask muscle-fibers [
     if (random-float 1.0 < (eff-intensity / 100) * (eff-intensity / 100)) [
-      set anabolic-hormone anabolic-hormone + (log fiber-size 10) * 55
-      set catabolic-hormone catabolic-hormone + (log fiber-size 10) * 44
+      ifelse overtraining-risk? and (fatigued-days > 0) [
+        ;; перетреноване волокно не формує анаболічного відгуку і зазнає залишкового катаболічного стресу
+        set catabolic-hormone catabolic-hormone + 12
+      ] [
+        set anabolic-hormone anabolic-hormone + (log fiber-size 10) * 55
+        set catabolic-hormone catabolic-hormone + (log fiber-size 10) * 44
+      ]
     ]
   ]
 end
@@ -122,17 +138,44 @@ to develop-muscle
   ]
 end
 
-to grow  ;; turtle procedure з урахуванням якості харчування (nutrition-quality)
+to grow  ;; turtle procedure з урахуванням якості харчування (nutrition-quality) та перетренованості (overtraining-risk?)
   let nutrition-factor (0.94 + 0.12 * (nutrition-quality / 100))
-  set fiber-size (fiber-size - 0.20 * (log catabolic-hormone 10))
-  set fiber-size (fiber-size + 0.20 * nutrition-factor * min (list (log anabolic-hormone 10)
-                                                                   (1.05 * log catabolic-hormone 10)))
+  ifelse overtraining-risk? [
+    if (catabolic-hormone > catabolic-overload-threshold) and (fatigued-days = 0) [
+      set fatigued-days fatigue-duration
+      set overtraining-events overtraining-events + 1
+    ]
+    ifelse fatigued-days > 0 [
+      ;; перетреноване волокно має вдвічі слабший анаболізм і додаткову катаболічну атрофію
+      set fiber-size (fiber-size - 0.20 * (log catabolic-hormone 10) - fatigue-catabolic-penalty)
+      set fiber-size (fiber-size + 0.20 * (0.5 * nutrition-factor) * min (list (log anabolic-hormone 10)
+                                                                               (1.05 * log catabolic-hormone 10)))
+      ;; відновлення волокон прискорюється за достатньої тривалості глибокого сну (eff-sleep >= 9)
+      ifelse eff-sleep >= 9 [
+        set fatigued-days max (list 0 (fatigued-days - 2))
+      ] [
+        set fatigued-days fatigued-days - 1
+      ]
+    ] [
+      set fiber-size (fiber-size - 0.20 * (log catabolic-hormone 10))
+      set fiber-size (fiber-size + 0.20 * nutrition-factor * min (list (log anabolic-hormone 10)
+                                                                       (1.05 * log catabolic-hormone 10)))
+    ]
+  ] [
+    set fiber-size (fiber-size - 0.20 * (log catabolic-hormone 10))
+    set fiber-size (fiber-size + 0.20 * nutrition-factor * min (list (log anabolic-hormone 10)
+                                                                     (1.05 * log catabolic-hormone 10)))
+  ]
 end
 
 to regulate-muscle-fibers
   if (fiber-size < 1) [ set fiber-size 1 ]
   if (fiber-size > max-size) [ set fiber-size max-size ]
-  set color scale-color red fiber-size (-0.5 * max-size) (3 * max-size)
+  ifelse overtraining-risk? and (fatigued-days > 0) [
+    set color scale-color violet fiber-size (-0.5 * max-size) (3 * max-size)
+  ] [
+    set color scale-color red fiber-size (-0.5 * max-size) (3 * max-size)
+  ]
   set size max list 0.2 (min list 1 (fiber-size / 20))
 end
 
@@ -158,7 +201,15 @@ to-report percent-of-max-mass
   ]
 end
 
-; Modified for KNURE Simulation Lab 2 Plan B (Variant 12 - Muscle Development)
+to-report overtrained-percent
+  ifelse count muscle-fibers > 0 [
+    report precision (100 * count muscle-fibers with [fatigued-days > 0] / count muscle-fibers) 1
+  ] [
+    report 0
+  ]
+end
+
+; Modified for KNURE Simulation Lab 2 (Variant 12 - Muscle Development)
 @#$#@#$#@
 GRAPHICS-WINDOW
 345
@@ -359,11 +410,44 @@ percent-of-max-mass
 1
 11
 
+SWITCH
+5
+317
+225
+350
+overtraining-risk?
+overtraining-risk?
+0
+1
+-1000
+
+MONITOR
+230
+158
+335
+203
+Overtrained %
+overtrained-percent
+1
+1
+11
+
+MONITOR
+230
+208
+335
+253
+Overtrain Evts
+overtraining-events
+0
+1
+11
+
 PLOT
 5
-322
+358
 335
-468
+565
 Muscle Development
 Time
 Muscle Mass
