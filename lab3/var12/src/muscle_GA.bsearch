@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<!DOCTYPE search SYSTEM "behaviorsearch.dtd">
+<search>
+<bsearchVersionNumber>1.00</bsearchVersionNumber>
+<modelInfo>
+<modelFile>/home/pi/tools/NetLogo-6.4.0-64/models/Sample Models/Biology/Muscle Development.nlogo</modelFile>
+<modelSetupCommands>setup</modelSetupCommands>
+<modelStepCommands>go</modelStepCommands>
+<modelStopCondition/>
+<modelStepLimit>300</modelStepLimit>
+<modelMetricReporter>muscle-mass</modelMetricReporter>
+<modelMeasureIf>true</modelMeasureIf>
+</modelInfo>
+<fitnessInfo>
+<fitnessMinimized>false</fitnessMinimized>
+<fitnessCollecting>AT_FINAL_STEP</fitnessCollecting>
+<fitnessSamplingReplications>2</fitnessSamplingReplications>
+<fitnessCombineReplications>MEAN</fitnessCombineReplications>
+</fitnessInfo>
+<searchSpace>
+<paramSpec>["lift?" true]</paramSpec>
+<paramSpec>["%-slow-twitch-fibers" 50]</paramSpec>
+<paramSpec>["intensity" [50 2 100]]</paramSpec>
+<paramSpec>["hours-of-sleep" [2 0.5 12]]</paramSpec>
+<paramSpec>["days-between-workouts" [1 1 30]]</paramSpec>
+</searchSpace>
+<searchMethod type="StandardGA">
+<searchMethodParameter name="mutation-rate" value="0.05"/>
+<searchMethodParameter name="population-size" value="10"/>
+<searchMethodParameter name="crossover-rate" value="0.7"/>
+<searchMethodParameter name="population-model" value="generational"/>
+<searchMethodParameter name="tournament-size" value="3"/>
+</searchMethod>
+<chromosomeRepresentation type="GrayBinaryChromosome"/>
+<caching>true</caching>
+<evaluationLimit>90</evaluationLimit>
+<bestCheckingNumReplications>3</bestCheckingNumReplications>
+</search>
