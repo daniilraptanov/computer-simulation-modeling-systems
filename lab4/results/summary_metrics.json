@@ -1,0 +1,53 @@
+{
+  "var13": {
+    "variant": 13,
+    "duration_s": 45.0,
+    "samples": 451,
+    "total_distance_m": 6.601,
+    "avg_linear_speed_mps": 0.1467,
+    "avoidance_events": 26,
+    "min_obstacle_dist_m": 0.1426,
+    "mean_v_left_rads": 1.353,
+    "mean_v_right_rads": 1.608,
+    "start_pos": [
+      -1.448,
+      -1.05
+    ],
+    "end_pos": [
+      -1.054,
+      0.423
+    ],
+    "x_range": [
+      -1.448,
+      0.864
+    ],
+    "y_range": [
+      -1.05,
+      0.869
+    ],
+    "within_arena": true
+  },
+  "var12": {
+    "variant": 12,
+    "duration_s": 39.0,
+    "samples": 391,
+    "total_distance_m": 9.249,
+    "track_perimeter_m": 8.658,
+    "laps_completed": 1.068,
+    "avg_linear_speed_mps": 0.2372,
+    "cte_mean_cm": 0.7,
+    "cte_median_cm": 0.68,
+    "cte_p95_cm": 1.52,
+    "cte_max_cm": 1.92,
+    "on_line_ratio_pct": 100.0,
+    "min_obstacle_dist_m": 0.3175,
+    "start_pos": [
+      0.002,
+      -0.8
+    ],
+    "end_pos": [
+      0.635,
+      -0.817
+    ]
+  }
+}
