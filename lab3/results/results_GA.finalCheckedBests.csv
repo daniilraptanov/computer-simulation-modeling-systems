@@ -1,0 +1,2 @@
+"search-number","evaluation","initial-fruit-bushes*","initial-foragers*","max-age*","show-energy?*","visualization*","collaboration-bonus*","bush-growth-chance*","ticks-to-flee*","rate-of-mutation*","num-replicates","best-fitness-so-far","recheck-replications","best-fitness-rechecked"
+"1","174","40","40","500","false","""Reactive Aggression""","1.5","4","70","2.5","3","15.12661538044396","5","17.08373627438292"
