@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEB-USER-SIMULATOR // v1.0</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="terminal-app">
+    <header class="header-bar">
+      <div class="header-title">
+        <span class="prompt">&gt;</span> WEB-USER-SIMULATOR <span class="muted">// v1.0</span>
+      </div>
+      <div class="header-meta">
+        <span id="sse-indicator" class="meta-chip muted">SSE: CONNECTING</span>
+        <span id="progress-indicator" class="meta-chip">КРОК: 0/0</span>
+        <span id="uptime-indicator" class="meta-chip">UPTIME: 00:00:00</span>
+        <span id="status-badge" class="status-badge status-idle">IDLE</span>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel" aria-label="Панель маршруту">
+        <div class="panel-header">
+          <span class="panel-title">[01] ПАНЕЛЬ МАРШРУТУ</span>
+          <div class="preset-controls">
+            <label class="sr-only" for="preset-select">Пресет</label>
+            <select id="preset-select" class="input select-preset">
+              <option value="">-- оберіть пресет --</option>
+            </select>
+            <button type="button" id="btn-load-preset" class="btn">[ЗАВАНТАЖИТИ ПРЕСЕТ]</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="route-list-header">
+            <span class="col-idx">#</span>
+            <span class="col-url">URL (http:// або https://)</span>
+            <span class="col-dwell">Час (с)</span>
+            <span class="col-act">Дія</span>
+          </div>
+          <div id="routes-container" class="routes-container"></div>
+
+          <div class="route-toolbar">
+            <button type="button" id="btn-add-route" class="btn">[+ ДОДАТИ URL]</button>
+          </div>
+
+          <div class="options-grid">
+            <label class="field">
+              <span class="field-label">Цикли (loops)</span>
+              <input type="number" id="opt-loops" class="input" min="1" max="20" step="1" value="1">
+            </label>
+
+            <label class="field">
+              <span class="field-label">Відхилення часу ±% (jitterPct)</span>
+              <input type="number" id="opt-jitter" class="input" min="0" max="80" step="1" value="15">
+            </label>
+
+            <label class="field">
+              <span class="field-label">Таймаут (с)</span>
+              <input type="number" id="opt-timeout" class="input" min="0.5" max="60" step="0.5" value="10">
+            </label>
+
+            <div class="field field-inline-group">
+              <label class="checkbox-label" for="opt-follow-links">
+                <input type="checkbox" id="opt-follow-links">
+                <span>Переходити за внутрішніми посиланнями (followLinks)</span>
+              </label>
+              <label class="depth-inline" for="opt-max-depth">
+                <span class="field-label">Глибина</span>
+                <input type="number" id="opt-max-depth" class="input input-compact" min="1" max="3" step="1" value="1">
+              </label>
+            </div>
+
+            <label class="field field-wide">
+              <span class="field-label">User-Agent</span>
+              <input
+                type="text"
+                id="opt-user-agent"
+                class="input"
+                value="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+                spellcheck="false"
+              >
+            </label>
+          </div>
+
+          <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+          <div class="action-bar">
+            <button type="button" id="btn-start" class="btn btn-primary">[START]</button>
+            <button type="button" id="btn-stop" class="btn btn-danger" disabled>[STOP]</button>
+            <button type="button" id="btn-clear" class="btn">[CLEAR]</button>
+            <button type="button" id="btn-export" class="btn">[EXPORT JSON]</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Поточний стан">
+        <div class="panel-header">
+          <span class="panel-title">[02] ПОТОЧНИЙ СТАН</span>
+          <span id="live-phase" class="phase-tag">IDLE</span>
+        </div>
+        <div class="panel-body live-bar">
+          <div class="live-row">
+            <span class="live-kv"><span class="muted">ЦИКЛ:</span> <strong id="live-loop">0/0</strong></span>
+            <span class="live-kv"><span class="muted">КРОК:</span> <strong id="live-step">0/0</strong></span>
+            <span class="live-kv live-url-wrap"><span class="muted">URL:</span> <strong id="live-url" class="live-url">—</strong></span>
+            <span class="live-kv"><span class="muted">ЗАЛИШИЛОСЬ:</span> <strong id="live-countdown">—</strong></span>
+          </div>
+          <div class="progress-row">
+            <span id="ascii-progress" class="ascii-progress">[------------------------------] 0%</span>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Зведена статистика">
+        <div class="panel-header">
+          <span class="panel-title">[03] ЗВЕДЕНА СТАТИСТИКА</span>
+        </div>
+        <div class="panel-body metrics-bar">
+          <div class="metric-cell">
+            <span class="metric-label">Запити</span>
+            <span id="stat-requests" class="metric-value">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Успішні</span>
+            <span id="stat-success" class="metric-value">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Помилки</span>
+            <span id="stat-errors" class="metric-value metric-error">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Сер. відповідь (мс)</span>
+            <span id="stat-avg-ms" class="metric-value">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Завантажено (КБ)</span>
+            <span id="stat-bytes-kb" class="metric-value">0.0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Час серфінгу (с)</span>
+            <span id="stat-dwell-sec" class="metric-value">0.0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Термінальний лог подій">
+        <div class="panel-header">
+          <span class="panel-title">[04] ТЕРМІНАЛЬНИЙ ЛОГ ПОДІЙ (SSE)</span>
+          <span id="log-count" class="muted">0 записів</span>
+        </div>
+        <div id="event-console" class="event-console" role="log" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-label="Таблиця відвіданих сторінок">
+        <div class="panel-header">
+          <span class="panel-title">[05] ТАБЛИЦЯ ВІДВІДАНИХ СТОРІНОК</span>
+          <span id="visits-count" class="muted">0 сторінок</span>
+        </div>
+        <div class="table-wrap">
+          <table class="visits-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Час</th>
+                <th>URL</th>
+                <th>Статус</th>
+                <th>Заголовок (&lt;title&gt;)</th>
+                <th>Відповідь</th>
+                <th>Перебування</th>
+                <th>Розмір</th>
+              </tr>
+            </thead>
+            <tbody id="visits-tbody">
+              <tr class="empty-row">
+                <td colspan="8" class="muted">-- Немає відвіданих сторінок --</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      HOST: '0.0.0.0'
+      PORT: '${PORT:-8080}'
+    ports:
+      - '${BIND_HOST:-0.0.0.0}:${PORT:-8080}:${PORT:-8080}'
+    volumes:
+      - app_logs:/app/log
+    stop_grace_period: 15s
+
+volumes:
+  app_logs:
