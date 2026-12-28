@@ -17,7 +17,11 @@
   - `intensity`: `[50 2 100]`
   - `hours-of-sleep`: `[2 0.5 12]`
   - `days-between-workouts`: `[1 1 30]`
-- **Методи пошуку:** `StandardGA` (`population-size = 10`, `crossover-rate = 0.7`, `mutation-rate = 0.05`, `tournament-size = 3`, `GrayBinaryChromosome`, `evaluationLimit = 90`) та `RandomSearch` (`evaluationLimit = 90`).
+- **Методи пошуку:**
+  - **`StandardGA`** ([muscle_GA.bsearch](src/muscle_GA.bsearch)): `population-size = 10`, `crossover-rate = 0.7`, `mutation-rate = 0.05`, `population-model = generational`, `tournament-size = 3`, кодування `GrayBinaryChromosome`, кешування фітнесу `Use fitness caching = true`, ліміт оцінок `evaluationLimit = 90`, повторна перевірка `BestChecking replicates = 3`.
+  - **`RandomSearch`** ([muscle_RS.bsearch](src/muscle_RS.bsearch)): випадковий пошук на тому ж просторі параметрів (`evaluationLimit = 90`, `BestChecking replicates = 3`).
+
+![Налаштування простору пошуку, цільової функції та генетичного алгоритму StandardGA у BehaviorSearch 1.00](screenshots/bsearch_ga_settings.png)
 
 ### Порівняння результатів оптимізації:
 
